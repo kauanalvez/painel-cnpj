@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel de Consulta CNPJ</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="w">
+<h1>Painel de Consulta CNPJ</h1>
+<p class="sub">Empresas ativas por município, com atividade, contatos e quadro societário · dados públicos da Receita Federal</p>
+<div class="tabs"><button id="t1" class="on">Por localidade</button><button id="t2">Por CNPJ</button></div>
+
+<div id="m1">
+<div class="card"><div class="f">
+<div><label>UF</label><select id="uf"></select></div>
+<div><label>Município (tabela TOM)</label><select id="mu"></select></div>
+<div><label>Atividade (CNAE: código ou descrição)</label><input id="cn" placeholder="ex.: restaurante, 4712100"></div>
+<div><label>Tipo</label><select id="tp"><option value="">Todos</option><option value="M">Matriz</option><option value="F">Filial</option></select></div>
+</div></div>
+<div id="res"></div>
+</div>
+
+<div id="m2" style="display:none">
+<div class="card"><label>CNPJ (14 dígitos, com ou sem pontuação)</label>
+<div style="display:flex;gap:10px"><input id="cj" placeholder="00.000.000/0000-00" inputmode="numeric"><button class="b" id="bc">Consultar</button></div></div>
+<div id="cres" class="card" style="margin-top:12px;display:none"></div>
+</div>
+<p class="ft">Fonte: dados públicos do CNPJ da Receita Federal (estabelecimentos ativos) e Tabela de Municípios TOM. São exibidos dos sócios apenas nome, tipo, qualificação e data de entrada. Uso sujeito à LGPD (Lei 13.709/2018).</p>
+</div>
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<div id="toast"></div>
+<script src="js/app.js" defer></script>
+</body>
+</html>
