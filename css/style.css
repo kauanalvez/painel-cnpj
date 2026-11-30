@@ -52,3 +52,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--ac2)}
 :root{--c1:#14b8a6;--c2:#3b82f6;--c3:#f59e0b;--c4:#a78bfa;--c5:#22c55e}
 @media(max-width:760px){.c8,.c4,.c6{grid-column:1/-1}}
 .bar{padding:1px 4px;border-radius:6px}.sel{outline:1px solid var(--ac);background:var(--ac2)}.dim{opacity:.45}.lgi{cursor:pointer;padding:1px 4px;border-radius:6px}.ch{cursor:pointer;border-color:var(--ac)!important}
+
+:root[data-theme="light"]{color-scheme:light}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#tema{white-space:nowrap}
