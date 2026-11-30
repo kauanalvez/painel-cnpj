@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Painel de Consulta CNPJ</title>
+<script>try{var t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="w">
-<h1>Painel de Consulta CNPJ</h1>
+<div class="top"><h1>Painel de Consulta CNPJ</h1><button class="g" id="tema" type="button" title="Alternar tema: automático, claro ou escuro"></button></div>
 <p class="sub">Empresas ativas por município, com atividade, contatos e quadro societário · dados públicos da Receita Federal</p>
 <div class="tabs"><button id="t1" class="on">Por localidade</button><button id="t2">Por CNPJ</button></div>
 
