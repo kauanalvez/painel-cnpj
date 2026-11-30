@@ -106,3 +106,11 @@ $('bc').onclick=buscar;$('cj').onkeydown=e=>{if(e.key==='Enter')buscar()};
  D.muni=m;a.forEach(c=>AV.add(c));
  $('uf').innerHTML=Object.keys(D.muni).sort().map(u=>`<option>${u}</option>`).join('');$('uf').value=S.uf;fillMu();load()}
  catch(e){$('res').innerHTML='<div class="card msg">Não foi possível carregar a lista de municípios. Abra o site por um servidor (GitHub Pages ou <code>python -m http.server</code>), não direto pelo arquivo.</div>'}})();
+
+const TEMAS=[['auto','🌓 Auto'],['light','☀️ Claro'],['dark','🌙 Escuro']];
+function temaAtual(){try{return localStorage.getItem('tema')||'auto'}catch(e){return 'auto'}}
+function aplicaTema(t){const r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+ try{if(t==='auto')localStorage.removeItem('tema');else localStorage.setItem('tema',t)}catch(e){}
+ $('tema').textContent=(TEMAS.find(x=>x[0]===t)||TEMAS[0])[1]}
+$('tema').onclick=()=>{const i=TEMAS.findIndex(x=>x[0]===temaAtual());aplicaTema(TEMAS[(i+1)%TEMAS.length][0])};
+aplicaTema(temaAtual());
