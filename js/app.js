@@ -88,9 +88,16 @@ async function dlCsv(t){
  const csv='\ufeff'+[h.join(','),...L.map(l=>l.map(q).join(','))].join('\r\n');
  try{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=`cnpjs_${t?'socios_':''}${norm(muNome()).replace(/\W+/g,'_')}_${S.uf}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Arquivo gerado')}catch(e){toast('Não foi possível salvar o arquivo')}
 }
+async function lerMun(c){
+ for(const ext of ['.json.gz','.json']){
+  const r=await fetch(`data/mun/${c}${ext}`);if(!r.ok)continue;
+  const b=new Uint8Array(await r.arrayBuffer());
+  if(b[0]===0x1f&&b[1]===0x8b){const s=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).json()}
+  return JSON.parse(new TextDecoder().decode(b))}
+ return null}
 async function load(){S.f={};const c=S.mu;
  if(!D.data[c]){$('res').innerHTML='<div class="card msg" style="margin-top:14px">Carregando dados do município…</div>';
-  if(AV.has(c)){try{const r=await fetch(`data/mun/${c}.json`);if(r.ok)D.data[c]=await r.json();else toast('Falha ao carregar os dados do município')}catch(e){toast('Falha ao carregar os dados do município')}}
+  if(AV.has(c)){try{const d=await lerMun(c);if(d)D.data[c]=d;else toast('Falha ao carregar os dados do município')}catch(e){toast('Falha ao carregar os dados do município')}}
   if(S.mu!==c)return}
  render()}
 $('uf').onchange=e=>{S.uf=e.target.value;S.pg=0;fillMu();load()};
