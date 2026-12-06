@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Segmentos por UF · Painel de Consulta CNPJ</title>
+<script>try{var t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/indicadores.js" defer></script>
+<style>
+.ch2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ch2 button{border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit;font-size:12px}
+.ch2 button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+a.g{text-decoration:none;display:inline-block}
+.sec{margin-top:12px}
+.sec h2 small{margin-left:6px}
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+tbody tr{cursor:default}
+td.n,th.n{text-align:right;white-space:nowrap}
+.bar{cursor:default}
+.bar.cl{cursor:pointer}
+.bar span:last-child{white-space:nowrap}
+.bar{grid-template-columns:minmax(120px,40%) 1fr 110px}
+@media(max-width:760px){.fl{grid-template-columns:1fr}.bar{grid-template-columns:minmax(90px,38%) 1fr 96px}}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top"><h1>Segmentos por UF</h1>
+<div style="display:flex;gap:8px"><a class="g" href="index.html">Voltar ao painel</a><button class="g" id="tema" type="button" title="Alternar tema: automático, claro ou escuro"></button></div></div>
+<p class="sub">Quais atividades predominam em cada UF e em cada município, a partir dos estabelecimentos ativos já carregados no painel</p>
+
+<div class="tabs"><button id="tb1" class="on">Por UF</button><button id="tb2">Por segmento</button></div>
+
+<div id="v1">
+<div class="card"><label for="ufs">UF</label><select id="ufs"></select></div>
+<div id="r1"></div>
+</div>
+
+<div id="v2" style="display:none">
+<div class="card"><label for="sq">Segmento (divisão da CNAE): nome ou código</label>
+<input id="sq" placeholder="ex.: têxtil, confecção, restaurante, educação, 47" autocomplete="off">
+<div class="ch2" id="ch"></div></div>
+<div id="r2"></div>
+</div>
+
+<p class="ft" id="ft"></p>
+</div>
+<script>
+(function(){
+var D=null,MIN_ESP=100,MIN_MUN=100,view=1,sel={},fuV='',foV='n';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function n0(v){return Number(v).toLocaleString('pt-BR')}
+function n1(v){return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}
+function pc(v){return n1(v*100)+'%'}
+
+/* tema: mesmo comportamento do painel */
+var rot=['auto','light','dark'];
+function temaAtual(){var t=null;try{t=localStorage.getItem('tema')}catch(e){}return t==='light'||t==='dark'?t:'auto'}
+function aplicaTema(t){var r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);$('tema').textContent={'auto':'Tema: automático','light':'Tema: claro','dark':'Tema: escuro'}[t]}
+$('tema').onclick=function(){var n=rot[(rot.indexOf(temaAtual())+1)%3];try{if(n==='auto')localStorage.removeItem('tema');else localStorage.setItem('tema',n)}catch(e){}aplicaTema(n)};
+aplicaTema(temaAtual());
+
+/* totais gerais (todas as UFs carregadas) */
+var TOT=0,SEG={},UFS=[];
+function prepara(){
+  UFS=Object.keys(D.ufs).sort();
+  Object.keys(D.mun).forEach(function(k){var m=D.mun[k];TOT+=m.t;Object.keys(m.d).forEach(function(c){SEG[c]=(SEG[c]||0)+m.d[c]})});
+}
+function nomeDiv(c){return D.div[c]||('Divisão '+c)}
+function ql(parte,total,c){var g=SEG[c]/TOT;return total&&g?(parte/total)/g:0}
+function porUF(uf){var o={};Object.keys(D.mun).forEach(function(k){var m=D.mun[k];if(m.u!==uf)return;Object.keys(m.d).forEach(function(c){o[c]=(o[c]||0)+m.d[c]})});return o}
+function somaSel(d){var s=0;Object.keys(sel).forEach(function(c){s+=d[c]||0});return s}
+
+/* ---------- Por UF ---------- */
+function barras(linhas,max,clicavel){
+  return linhas.map(function(l){
+    return '<div class="bar'+(clicavel?' cl':'')+'" '+(clicavel?'data-c="'+esc(l.c)+'" ':'')+'title="'+esc(l.dica)+'"><span>'+esc(l.nome)+'</span><span><i style="width:'+Math.max(2,Math.round(l.v/max*100))+'%"></i></span><span>'+esc(l.txt)+'</span></div>';
+  }).join('');
+}
+function viewUF(){
+  var uf=$('ufs').value,u=D.ufs[uf];if(!u){$('r1').innerHTML='';return}
+  var d=porUF(uf),cods=Object.keys(d).sort(function(a,b){return d[b]-d[a]});
+  var top=cods.slice(0,15),lider=cods[0];
+  var h='<div class="k"><div><b>'+n0(u.total)+'</b><span>estabelecimentos ativos</span></div><div><b>'+n0(u.mun)+'</b><span>municípios com dados</span></div><div style="grid-column:span 2"><b style="font-size:16px">'+esc(nomeDiv(lider))+'</b><span>segmento que mais predomina ('+pc(d[lider]/u.total)+' dos estabelecimentos)</span></div></div>';
+  h+='<div class="card sec"><h2>Segmentos que mais predominam em '+esc(uf)+' <small>clique para ver os municípios</small></h2>';
+  h+=barras(top.map(function(c){return{c:c,nome:c+' · '+nomeDiv(c),v:d[c],txt:n0(d[c])+' · '+pc(d[c]/u.total),dica:'Índice de especialização: '+n1(ql(d[c],u.total,c))+'×'}}),d[top[0]],true)+'</div>';
+  if(UFS.length>1){
+    var esp=cods.filter(function(c){return d[c]>=MIN_ESP}).map(function(c){return{c:c,q:ql(d[c],u.total,c),n:d[c]}}).sort(function(a,b){return b.q-a.q}).filter(function(x){return x.q>1}).slice(0,8);
+    if(esp.length)h+='<div class="card sec"><h2>Especializações <small>mais presentes aqui do que na média das UFs carregadas (mín. '+MIN_ESP+' estabelecimentos)</small></h2>'+barras(esp.map(function(x){return{c:x.c,nome:x.c+' · '+nomeDiv(x.c),v:x.q,txt:n1(x.q)+'× · '+n0(x.n),dica:''}}),esp[0].q,true)+'</div>';
+  }else h+='<p class="msg">Com uma única UF carregada não há como comparar especializações. Elas aparecem quando houver duas ou mais.</p>';
+  $('r1').innerHTML=h;
+  Array.prototype.forEach.call($('r1').querySelectorAll('.bar.cl'),function(b){b.onclick=function(){sel={};sel[b.getAttribute('data-c')]=1;fuV=uf;tela(2);}});
+}
+
+/* ---------- Por segmento ---------- */
+function chips(){
+  var q=norm($('sq').value).trim(),h='';
+  Object.keys(sel).forEach(function(c){h+='<button class="on" data-c="'+esc(c)+'">'+esc(c+' · '+nomeDiv(c))+' ✕</button>'});
+  if(q){
+    var ps=q.split(/\s+/).map(function(w){return w.length>5?w.slice(0,-2):w});
+    Object.keys(D.div).filter(function(c){var nm=norm(nomeDiv(c));return !sel[c]&&(c.indexOf(q)===0||ps.every(function(w){return nm.indexOf(w)>=0}))}).slice(0,10).forEach(function(c){h+='<button data-c="'+esc(c)+'">'+esc(c+' · '+nomeDiv(c))+'</button>'});
+  }
+  $('ch').innerHTML=h;
+  Array.prototype.forEach.call($('ch').querySelectorAll('button'),function(b){b.onclick=function(){var c=b.getAttribute('data-c');if(sel[c])delete sel[c];else sel[c]=1;$('sq').value='';viewSeg()}});
+}
+function viewSeg(){
+  chips();
+  var cs=Object.keys(sel);
+  if(!cs.length){$('r2').innerHTML='<p class="msg">Digite um segmento (ex.: têxtil) e toque na sugestão. Pode escolher mais de um, como têxtil e confecção.</p>';return}
+  var nomes=cs.map(function(c){return nomeDiv(c)}).join(' + ');
+  var totSeg=cs.reduce(function(s,c){return s+(SEG[c]||0)},0);
+  var h='<div class="k"><div><b>'+n0(totSeg)+'</b><span>estabelecimentos ativos no segmento</span></div><div><b>'+pc(totSeg/TOT)+'</b><span>do total das UFs carregadas</span></div></div>';
+  /* por UF */
+  var linhas=UFS.map(function(uf){var d=porUF(uf),n=somaSel(d);return{uf:uf,n:n,p:D.ufs[uf].total?n/D.ufs[uf].total:0}}).sort(function(a,b){return b.n-a.n});
+  var gp=totSeg/TOT;
+  h+='<div class="card sec"><h2>Por UF <small>'+esc(nomes)+'</small></h2><div class="sc"><table><thead><tr><th>UF</th><th class="n">Estabelecimentos</th><th class="n">% da UF</th><th class="n">Índice</th></tr></thead><tbody>'+
+    linhas.map(function(l){return '<tr><td>'+esc(l.uf)+'</td><td class="n">'+n0(l.n)+'</td><td class="n">'+pc(l.p)+'</td><td class="n">'+(gp?n1(l.p/gp)+'×':'-')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+  /* municípios */
+  h+='<div class="card sec"><h2>Municípios</h2><div class="fl"><div><label for="fu">UF</label><select id="fu"><option value="">Todas</option>'+UFS.map(function(u){return '<option>'+esc(u)+'</option>'}).join('')+'</select></div><div><label for="fo">Ordenar por</label><select id="fo"><option value="n">Quantidade de estabelecimentos</option><option value="p">Participação no município (mín. '+MIN_MUN+' estabelecimentos)</option></select></div></div><div id="tm"></div></div>';
+  $('r2').innerHTML=h;
+  $('fu').value=fuV;$('fo').value=foV;
+  $('fu').onchange=$('fo').onchange=function(){fuV=$('fu').value;foV=$('fo').value;tabMun()};
+  tabMun();
+}
+function tabMun(){
+  var uf=$('fu').value,ord=$('fo').value,gp=Object.keys(sel).reduce(function(s,c){return s+(SEG[c]||0)},0)/TOT;
+  var L=[];
+  Object.keys(D.mun).forEach(function(k){var m=D.mun[k];if(uf&&m.u!==uf)return;var n=somaSel(m.d);if(!n)return;if(ord==='p'&&m.t<MIN_MUN)return;L.push({n:m.n,u:m.u,q:n,t:m.t,p:n/m.t})});
+  L.sort(function(a,b){return ord==='p'?b.p-a.p:b.q-a.q});
+  L=L.slice(0,20);
+  $('tm').innerHTML=L.length?'<div class="sc"><table><thead><tr><th>Município</th><th>UF</th><th class="n">Estabelecimentos</th><th class="n">% do município</th><th class="n">Índice</th></tr></thead><tbody>'+
+    L.map(function(l){return '<tr><td>'+esc(l.n)+'</td><td>'+esc(l.u)+'</td><td class="n">'+n0(l.q)+'</td><td class="n">'+pc(l.p)+'</td><td class="n">'+(gp?n1(l.p/gp)+'×':'-')+'</td></tr>'}).join('')+'</tbody></table></div><p class="ft">Mostrando os 20 primeiros.</p>':'<p class="msg">Nenhum município com esse segmento nesse filtro.</p>';
+}
+
+function tela(v){
+  view=v;$('v1').style.display=v===1?'':'none';$('v2').style.display=v===2?'':'none';
+  $('tb1').className=v===1?'on':'';$('tb2').className=v===2?'on':'';
+  if(v===1)viewUF();else viewSeg();
+}
+$('tb1').onclick=function(){tela(1)};$('tb2').onclick=function(){tela(2)};
+$('sq').addEventListener('input',chips);
+
+fetch('data/ref/regioes.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  D=d;prepara();
+  $('ufs').innerHTML=UFS.map(function(u){return '<option>'+esc(u)+'</option>'}).join('');
+  $('ufs').onchange=viewUF;
+  $('ft').innerHTML='Conta estabelecimentos ativos (matriz e filial) pela divisão (2 primeiros dígitos) do CNAE principal, nas UFs já carregadas no painel. Índice: quanto a participação do segmento é maior (acima de 1×) ou menor (abaixo de 1×) que a média das UFs carregadas. Não inclui emprego nem faturamento. Resumo gerado em '+esc(d.gerado_em)+'.';
+  tela(1);
+}).catch(function(){$('v1').innerHTML='<div class="card msg">Não foi possível carregar data/ref/regioes.json. Rode scripts/build_regioes.py e, se abriu o arquivo direto do disco, use python -m http.server ou o endereço do GitHub Pages.</div>';$('v2').style.display='none'});
+})();
+</script>
+</body>
+</html>
