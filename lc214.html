@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pesquisa LC 214 · Painel de Consulta CNPJ</title>
+<script>try{var t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.it{margin-top:12px}
+.it header{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.it h2{font-size:15px;margin:0;flex:1;min-width:200px}
+.it p{margin:8px 0 0}
+.it .dl{margin:10px 0 0}
+.t60{background:#ccfbf1;color:#0f766e}.t30{background:#dbeafe;color:#1d4ed8}.tzero{background:#dcfce7;color:#15803d}.tpadrao{background:#f1f5f9;color:#475569}
+:root[data-theme="dark"] .t60{background:#12332f;color:#2dd4bf}:root[data-theme="dark"] .t30{background:#172554;color:#93c5fd}:root[data-theme="dark"] .tzero{background:#14532d;color:#86efac}:root[data-theme="dark"] .tpadrao{background:#263036;color:#cbd5e1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .t60{background:#12332f;color:#2dd4bf}:root:not([data-theme="light"]) .t30{background:#172554;color:#93c5fd}:root:not([data-theme="light"]) .tzero{background:#14532d;color:#86efac}:root:not([data-theme="light"]) .tpadrao{background:#263036;color:#cbd5e1}}
+.vf{color:#b45309;font-size:12px;margin-top:8px}
+.ch2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ch2 button{border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit;font-size:12px}
+.ch2 button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+a.g{text-decoration:none;display:inline-block}
+.src a{color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top"><h1>Pesquisa LC 214</h1>
+<div style="display:flex;gap:8px"><a class="g" href="index.html">Voltar ao painel</a><button class="g" id="tema" type="button" title="Alternar tema: automático, claro ou escuro"></button></div></div>
+<p class="sub">Consulte por segmento ou número de artigo se há redução de alíquota do IBS e da CBS · apenas consulta, sem cálculo de tributos</p>
+
+<div class="card">
+<label for="q">Segmento, palavra ou artigo</label>
+<input id="q" placeholder="ex.: escola, farmácia, 129, Anexo II" autocomplete="off">
+<div class="ch2" id="fl"></div>
+</div>
+
+<div id="res"></div>
+<p class="ft" id="ft"></p>
+</div>
+<script>
+(function(){
+var TIPOS={'60':'Redução de 60%','30':'Redução de 30%','zero':'Alíquota zero','padrao':'Alíquota padrão'};
+var DADOS=null,tipo='';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+
+/* tema: mesmo comportamento do painel (automático, claro, escuro) */
+var rot=['auto','light','dark'];
+function temaAtual(){var t=null;try{t=localStorage.getItem('tema')}catch(e){}return t==='light'||t==='dark'?t:'auto'}
+function aplicaTema(t){var r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);$('tema').textContent={'auto':'Tema: automático','light':'Tema: claro','dark':'Tema: escuro'}[t]}
+$('tema').onclick=function(){var n=rot[(rot.indexOf(temaAtual())+1)%3];try{if(n==='auto')localStorage.removeItem('tema');else localStorage.setItem('tema',n)}catch(e){}aplicaTema(n)};
+aplicaTema(temaAtual());
+
+function filtros(){
+  var h='<button data-t="" class="'+(tipo===''?'on':'')+'">Todos</button>';
+  Object.keys(TIPOS).forEach(function(k){h+='<button data-t="'+k+'" class="'+(tipo===k?'on':'')+'">'+TIPOS[k]+'</button>'});
+  $('fl').innerHTML=h;
+  Array.prototype.forEach.call($('fl').querySelectorAll('button'),function(b){b.onclick=function(){tipo=b.getAttribute('data-t');filtros();lista()}});
+}
+function card(i){
+  var h='<div class="card it"><header><h2>'+esc(i.segmento)+'</h2><span class="tg t'+esc(i.tipo)+'">'+esc(TIPOS[i.tipo]||i.tipo)+'</span></header>';
+  h+='<p>'+esc(i.resumo)+'</p><dl class="dl"><dt>Base na lei</dt><dd>'+esc(i.base)+'</dd>';
+  if(i.obs)h+='<dt>Atenção</dt><dd>'+esc(i.obs)+'</dd>';
+  if(i.cnaes&&i.cnaes.length)h+='<dt>CNAEs relacionados</dt><dd>'+esc(i.cnaes.join(', '))+' <small>(indicativo: o tratamento depende do serviço ou produto, não só do CNAE)</small></dd>';
+  h+='</dl>';
+  if(!i.conferido)h+='<div class="vf">Ainda não conferido no texto oficial. Confirme antes de usar.</div>';
+  return h+'</div>';
+}
+function lista(){
+  var q=norm($('q').value).trim(),out=[];
+  DADOS.itens.forEach(function(i){
+    if(tipo&&i.tipo!==tipo)return;
+    if(q){
+      var alvo=norm([i.segmento,i.base,i.resumo,i.obs,(i.palavras||[]).join(' '),(i.cnaes||[]).join(' ')].join(' '));
+      if(!q.split(/\s+/).every(function(p){return alvo.indexOf(p)>=0}))return;
+    }
+    out.push(i);
+  });
+  $('res').innerHTML=out.length?out.map(card).join(''):'<div class="card msg it">Nada encontrado. Tente uma palavra mais curta (ex.: escola, saúde) ou o número do artigo.</div>';
+}
+function rodape(){
+  var m=DADOS.meta,h='Base: '+esc(m.base_legal)+' Dados conferidos em '+esc(m.atualizado_em)+'. Esta página é uma consulta de apoio e não substitui a leitura da lei nem a orientação de um contador ou advogado tributarista.<br><span class="src">Fontes: ';
+  h+=m.fontes.map(function(f){return '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.nome)+'</a>'}).join(' · ');
+  $('ft').innerHTML=h+'</span>';
+}
+filtros();
+fetch('data/ref/lc214.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  DADOS=d;rodape();lista();$('q').addEventListener('input',lista);
+}).catch(function(){$('res').innerHTML='<div class="card msg it">Não foi possível carregar data/ref/lc214.json. Se abriu o arquivo direto do disco, rode um servidor local (python -m http.server) ou use o endereço do GitHub Pages.</div>'});
+})();
+</script>
+</body>
+</html>

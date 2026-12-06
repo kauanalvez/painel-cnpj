@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "atualizado_em": "05/12/2026",
+    "base_legal": "LC 214/2025, com as alterações da LC 227/2026. Confira sempre o texto consolidado.",
+    "fontes": [
+      {"nome": "LC 214/2025 (Planalto)", "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"},
+      {"nome": "LC 227/2026 (Planalto)", "url": "https://planalto.gov.br/ccivil_03/leis/lcp/Lcp227.htm"},
+      {"nome": "Anexo II, educação (Senado)", "url": "https://legis.senado.leg.br/norma/40180341/publicacao/40180894"}
+    ]
+  },
+  "itens": [
+    {
+      "id": "educacao-anexo-ii",
+      "segmento": "Educação: serviços do Anexo II",
+      "tipo": "60",
+      "base": "Art. 129 · Anexo II",
+      "palavras": ["escola", "colégio", "colegio", "ensino", "creche", "pré-escola", "pre-escola", "educação", "educacao", "fundamental", "infantil", "educação especial"],
+      "resumo": "As alíquotas do IBS e da CBS são reduzidas em 60% para os serviços de educação listados no Anexo II, como ensino infantil (inclusive creche e pré-escola), ensino fundamental e educação especial.",
+      "obs": "A lista é fechada: serviço educacional que não consta no Anexo II não tem a redução. Veja a lista completa no Anexo II.",
+      "cnaes": ["8511-2/00", "8512-1/00", "8513-9/00"],
+      "conferido": true
+    },
+    {
+      "id": "educacao-prouni",
+      "segmento": "Ensino superior privado com adesão ao Prouni",
+      "tipo": "zero",
+      "base": "Art. 308 (confirmar)",
+      "palavras": ["faculdade", "universidade", "graduação", "graduacao", "ensino superior", "prouni"],
+      "resumo": "Alíquota zero da CBS para o ensino superior prestado por instituição privada, com ou sem fins lucrativos, durante o período de adesão e vinculação ao Prouni.",
+      "obs": "O benefício vale só para a CBS e só durante a vinculação ao Prouni. O número do artigo veio de fonte secundária: confirme no texto oficial.",
+      "cnaes": ["8531-7/00"],
+      "conferido": false
+    },
+    {
+      "id": "profissoes-regulamentadas",
+      "segmento": "Profissões intelectuais regulamentadas (advocacia, contabilidade, veterinária e outras)",
+      "tipo": "30",
+      "base": "Art. 127 (Capítulo II)",
+      "palavras": ["advogado", "advocacia", "contador", "contabilidade", "contabilista", "veterinário", "veterinario", "biólogo", "biologo", "profissional liberal", "conselho profissional"],
+      "resumo": "Redução de 30% das alíquotas do IBS e da CBS para serviços prestados por profissionais sujeitos a conselho profissional, desde que cumpridos os requisitos da lei.",
+      "obs": "Para pessoa jurídica há requisitos cumulativos (art. 127, § 1º, II), como sócios com habilitação profissional e prestação direta dos serviços pelos sócios. Há discussão sobre a aplicação do redutor a quem está no Simples Nacional.",
+      "cnaes": ["6911-7/01", "6920-6/01", "7500-1/00"],
+      "conferido": true
+    },
+    {
+      "id": "saude-anexo-iii",
+      "segmento": "Saúde: serviços do Anexo III",
+      "tipo": "60",
+      "base": "Anexo III (artigo a confirmar)",
+      "palavras": ["saúde", "saude", "hospital", "clínica", "clinica", "médico", "medico", "cirurgia", "consultório", "consultorio"],
+      "resumo": "Os serviços de saúde elencados no Anexo III têm redução de 60% das alíquotas do IBS e da CBS. O anexo reúne cerca de 30 categorias, de serviços cirúrgicos a funerários.",
+      "obs": "Confira se o serviço específico consta no Anexo III. A inclusão de serviços veterinários nesse anexo é objeto de emendas em tramitação.",
+      "cnaes": [],
+      "conferido": false
+    },
+    {
+      "id": "cesta-basica",
+      "segmento": "Cesta Básica Nacional de Alimentos",
+      "tipo": "zero",
+      "base": "Regimes diferenciados (artigo a confirmar)",
+      "palavras": ["cesta básica", "cesta basica", "alimento", "arroz", "feijão", "feijao", "leite", "ovos", "frutas", "hortaliças", "carne", "peixe"],
+      "resumo": "Alíquota zero (redução de 100%) para os itens da Cesta Básica Nacional de Alimentos.",
+      "obs": "Confira no texto oficial a lista de produtos e os artigos. Alimentos fora da cesta podem ter outro tratamento.",
+      "cnaes": [],
+      "conferido": false
+    },
+    {
+      "id": "outros-60",
+      "segmento": "Outros bens e serviços com redução de 60%",
+      "tipo": "60",
+      "base": "Capítulo III · Título IV",
+      "palavras": ["medicamento", "remédio", "remedio", "farmácia", "farmacia", "higiene", "limpeza", "cultura", "cultural", "esporte", "desportivo", "agropecuário", "agropecuario"],
+      "resumo": "O Capítulo III prevê redução de 60% para vários grupos, entre eles medicamentos, alimentos, produtos de higiene e limpeza, atividades culturais e desportivas e insumos agropecuários.",
+      "obs": "Cada grupo tem lista própria e condições. Use esta linha só como ponto de partida e confira o item no texto oficial.",
+      "cnaes": [],
+      "conferido": false
+    },
+    {
+      "id": "saneamento",
+      "segmento": "Saneamento básico",
+      "tipo": "padrao",
+      "base": "Fora do regime de 60% · Art. 374 (reequilíbrio)",
+      "palavras": ["saneamento", "água", "agua", "esgoto", "concessão", "concessao", "ppp"],
+      "resumo": "Segundo análise publicada em 2026, o saneamento ficou fora do regime de redução de 60% do IBS e da CBS.",
+      "obs": "O art. 374 assegura, nos casos de contratos administrativos, a recomposição do equilíbrio econômico-financeiro quando a mudança da carga tributária desequilibrar o contrato. Fonte única: confirme.",
+      "cnaes": [],
+      "conferido": false
+    },
+    {
+      "id": "regra-geral",
+      "segmento": "Regra geral: o que não está em nenhuma lista",
+      "tipo": "padrao",
+      "base": "Título IV · Regimes diferenciados",
+      "palavras": ["regra geral", "alíquota padrão", "aliquota padrao", "sem redução", "sem reducao", "comércio", "comercio", "serviços em geral", "servicos em geral"],
+      "resumo": "A lei prevê quatro tipos de alíquota: padrão, com redução de 30%, com redução de 60% e zero. Quem não se enquadra em nenhuma hipótese de redução ou alíquota zero paga a alíquota padrão.",
+      "obs": "Regimes específicos (como combustíveis e serviços financeiros) são tratamentos distintos dos regimes diferenciados e seguem regras próprias.",
+      "cnaes": [],
+      "conferido": true
+    }
+  ]
+}
