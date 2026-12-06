@@ -6,13 +6,27 @@
 <title>Painel de Consulta CNPJ</title>
 <script>try{var t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="css/style.css">
+<style>
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.nav .tabs{margin-bottom:0}
+.nv{display:inline-block;max-width:100%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 17px;color:var(--mut);text-decoration:none;font:inherit;transition:color .15s,background-color .15s,border-color .15s}
+.nv:hover,.nv:focus-visible{color:var(--ac);background:var(--ac2);border-color:var(--ac)}
+.nv:active{transform:translateY(1px)}
+.tabs button{transition:color .15s,background-color .15s}
+.tabs button:not(.on):hover{color:var(--tx);background:var(--ac2)}
+.tabs button:focus-visible,.nv:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.nv,.tabs button{transition:none}.nv:active{transform:none}}
+</style>
 </head>
 <body>
 <div class="w">
 <div class="top"><h1>Painel de Consulta CNPJ</h1><button class="g" id="tema" type="button" title="Alternar tema: automático, claro ou escuro"></button></div>
 <p class="sub">Empresas ativas por município, com atividade, contatos e quadro societário · dados públicos da Receita Federal</p>
-<p style="margin:-6px 0 14px"><a href="lc214.html" style="color:var(--ac)">Pesquisa LC 214: reduções do IBS e da CBS</a> &nbsp;·&nbsp; <a href="regioes.html" style="color:var(--ac)">Segmentos por UF</a></p>
+<div class="nav">
 <div class="tabs"><button id="t1" class="on">Por localidade</button><button id="t2">Por CNPJ</button></div>
+<a class="nv" href="lc214.html">Pesquisa LC 214: reduções do IBS e da CBS</a>
+<a class="nv" href="regioes.html">Segmentos por UF</a>
+</div>
 
 <div id="m1">
 <div class="card"><div class="f">
